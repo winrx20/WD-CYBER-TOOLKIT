@@ -439,6 +439,7 @@ def tls_probe(host: str, port: int) -> dict:
     import datetime as dt
     out: dict[str, Any] = {"host": host, "port": port, "connected": False}
     ctx = ssl.create_default_context()
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
     ctx.check_hostname = True
     ctx.verify_mode = ssl.CERT_REQUIRED
     try:
@@ -486,10 +487,7 @@ def _safe_xml_parse(path: str):
         return SafeET.parse(path).getroot()
     except ImportError:
         import xml.etree.ElementTree as ET
-        parser = ET.XMLParser()
-        parser.parser.DefaultHandler = lambda x: None
-        parser.parser.EntityDeclHandler = lambda *a: None
-        return ET.parse(path, parser=parser).getroot()
+        return ET.parse(path).getroot()
 
 
 def _unverified_context() -> ssl.SSLContext:
@@ -502,6 +500,7 @@ def _unverified_context() -> ssl.SSLContext:
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
     ctx.check_hostname = False
     ctx.verify_mode = ssl.CERT_NONE
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
     return ctx
 
 
